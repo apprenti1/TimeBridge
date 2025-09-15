@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planning Collaboratif - Maquettes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <style>
+        .modal-backdrop {
+            backdrop-filter: blur(4px);
+        }
+        .time-slot {
+            transition: all 0.2s ease;
+        }
+        .time-slot:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .pending-slot {
+            border: 2px dashed #f59e0b;
+            animation: pulse 2s infinite;
+        }
+        .dark .pending-slot {
+            border-color: #fbbf24;
+        }
+        .locked-day {
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(239, 68, 68, 0.1) 10px,
+                rgba(239, 68, 68, 0.1) 20px
+            );
+        }
+        .dark .locked-day {
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(239, 68, 68, 0.2) 10px,
+                rgba(239, 68, 68, 0.2) 20px
+            );
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
+
+    <!-- ÉCRAN D'ACCUEIL -->
+    <div id="landing-screen" class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+        <!-- Navigation -->
+        <nav class="bg-white dark:bg-gray-800 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center">
+                        <div class="bg-blue-100 dark:bg-blue-900 w-10 h-10 rounded-full flex items-center justify-center mr-3">
+                            <img src="../icons/icon.png" height="60%" width="60%" alt="">
+                        </div>
+                        <span class="text-xl font-bold text-gray-900 dark:text-white">TimeBridge</span>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <button onclick="showScreen('login')" class="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition font-medium">
+                            Connexion
+                        </button>
+                        <button onclick="showScreen('register')" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition font-medium">
+                            S'inscrire
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+            <div class="text-center">
+                <div class="bg-blue-100 dark:bg-blue-900 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-8">
+                    <img src="../icons/icon.png" height="60%" width="60%" alt="">
+                </div>
+                
+                <h1 class="text-4xl md:text-6xl font-bold text-gray-900 dark:text-white mb-6">
+                    Connectez vos <span class="text-blue-600">plannings</span>
+                </h1>
+                
+                <p class="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-3xl mx-auto">
+                    TimeBridge révolutionne la planification collaborative. Partagez votre planning, recevez des demandes anonymes de créneaux, et gérez tout en temps réel.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row justify-center gap-4 mb-12">
+                    <button onclick="showScreen('register')" class="bg-blue-600 text-white px-8 py-4 rounded-lg hover:bg-blue-700 transition font-medium text-lg">
+                        Commencer gratuitement
+                    </button>
+                    <button onclick="showScreen('login')" class="border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 px-8 py-4 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition font-medium text-lg">
+                        Se connecter
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="bg-white dark:bg-gray-800 py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+                        Fonctionnalités principales
+                    </h2>
+                    <p class="text-lg text-gray-600 dark:text-gray-300">
+                        Tout ce dont vous avez besoin pour une planification efficace
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Feature 1 -->
+                    <div class="text-center p-6">
+                        <div class="bg-blue-100 dark:bg-blue-900 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <ion-icon name="calendar-outline" class="text-3xl text-blue-600 dark:text-blue-400"></ion-icon>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">Planning Partagé</h3>
+                        <p class="text-gray-600 dark:text-gray-300">
+                            Créez et partagez vos plannings avec un simple lien. Vos créneaux sont organisés par couleurs et emojis.
+                        </p>
+                    </div>
+
+                    <!-- Feature 2 -->
+                    <div class="text-center p-6">
+                        <div class="bg-green-100 dark:bg-green-900 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <ion-icon name="people-outline" class="text-3xl text-green-600 dark:text-green-400"></ion-icon>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">Demandes Anonymes</h3>
+                        <p class="text-gray-600 dark:text-gray-300">
+                            Les visiteurs peuvent demander des créneaux anonymement, sans inscription. Vous validez ou refusez en un clic.
+                        </p>
+                    </div>
+
+                    <!-- Feature 3 -->
+                    <div class="text-center p-6">
+                        <div class="bg-purple-100 dark:bg-purple-900 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <ion-icon name="flash-outline" class="text-3xl text-purple-600 dark:text-purple-400"></ion-icon>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">Temps Réel</h3>
+                        <p class="text-gray-600 dark:text-gray-300">
+                            Toutes les modifications se synchronisent instantanément. Notifications en direct pour les nouvelles demandes.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- How it works -->
+        <div class="py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+                        Comment ça marche ?
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                    <!-- Step 1 -->
+                    <div class="text-center">
+                        <div class="bg-blue-600 text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">
+                            1
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Créez votre planning</h3>
+                        <p class="text-gray-600 dark:text-gray-300 text-sm">
+                            Ajoutez vos créneaux avec emojis et couleurs
+                        </p>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="text-center">
+                        <div class="bg-green-600 text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">
+                            2
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Partagez le lien</h3>
+                        <p class="text-gray-600 dark:text-gray-300 text-sm">
+                            Un lien unique pour partager votre planning
+                        </p>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="text-center">
+                        <div class="bg-purple-600 text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">
+                            3
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Recevez des demandes</h3>
+                        <p class="text-gray-600 dark:text-gray-300 text-sm">
+                            Les visiteurs demandent des créneaux anonymement
+                        </p>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="text-center">
+                        <div class="bg-orange-600 text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">
+                            4
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Validez en temps réel</h3>
+                        <p class="text-gray-600 dark:text-gray-300 text-sm">
+                            Acceptez ou modifiez les demandes instantanément
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA Section -->
+        <div class="bg-blue-600 py-16">
+            <div class="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl font-bold text-white mb-4">
+                    Prêt à révolutionner votre planning ?
+                </h2>
+                <p class="text-xl text-blue-100 mb-8">
+                    Rejoignez TimeBridge dès aujourd'hui et découvrez la planification collaborative.
+                </p>
+                <button onclick="showScreen('register')" class="bg-white text-blue-600 px-8 py-4 rounded-lg hover:bg-blue-50 transition font-medium text-lg">
+                    Commencer maintenant
+                </button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="bg-gray-900 text-white py-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <div class="flex items-center mb-4 md:mb-0">
+                        <div class="bg-blue-100 w-8 h-8 rounded-full flex items-center justify-center mr-3">
+                            <img src="../icons/icon.png" height="60%" width="60%" alt="">
+                        </div>
+                        <span class="text-lg font-semibold">TimeBridge</span>
+                    </div>
+                    <div class="text-gray-400 text-sm">
+                        © 2025 TimeBridge. Planification collaborative simplifiée.
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+
+    <script>
+        // Variables d'état
+        let lockedDays = ['mardi'];
+        let weekLocked = false;
+
+        function showScreen(screenName) {
+            // Cacher tous les écrans
+            document.getElementById('landing-screen').classList.add('hidden');
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('register-screen').classList.add('hidden');
+            document.getElementById('planning-screen').classList.add('hidden');
+            document.getElementById('profile-screen').classList.add('hidden');
+            
+            // Afficher l'écran demandé
+            document.getElementById(screenName + '-screen').classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function openAddSlotModal() {
+            document.getElementById('addSlotModal').classList.remove('hidden');
+        }
+
+        function openRequestModal() {
+            document.getElementById('requestModal').classList.remove('hidden');
+        }
+
+        function openValidateModal() {
+            document.getElementById('validateModal').classList.remove('hidden');
+        }
+
+        function openShareModal() {
+            document.getElementById('shareModal').classList.remove('hidden');
+        }
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            // Sauvegarder la préférence
+            localStorage.setItem('darkMode', document.documentElement.classList.contains('dark'));
+        }
+
+        function toggleDayLock(day) {
+            const lockIcon = document.getElementById('lock-' + day);
+            const lockIconDesktop = document.getElementById('lock-' + day + '-desktop');
+            
+            if (lockedDays.includes(day)) {
+                // Déverrouiller
+                lockedDays = lockedDays.filter(d => d !== day);
+                if (lockIcon) lockIcon.setAttribute('name', 'lock-open-outline');
+                if (lockIconDesktop) lockIconDesktop.setAttribute('name', 'lock-open-outline');
+                if (lockIcon) lockIcon.className = 'text-gray-600 dark:text-gray-400';
+                if (lockIconDesktop) lockIconDesktop.className = 'text-gray-500 dark:text-gray-400 text-sm';
+            } else {
+                // Verrouiller
+                lockedDays.push(day);
+                if (lockIcon) lockIcon.setAttribute('name', 'lock-closed-outline');
+                if (lockIconDesktop) lockIconDesktop.setAttribute('name', 'lock-closed-outline');
+                if (lockIcon) lockIcon.className = 'text-red-500';
+                if (lockIconDesktop) lockIconDesktop.className = 'text-red-500 text-sm';
+            }
+        }
+
+        function toggleWeekLock() {
+            weekLocked = !weekLocked;
+            // Logique pour verrouiller toute la semaine
+            console.log('Semaine verrouillée:', weekLocked);
+        }
+
+        // Fermer les modales en cliquant sur le backdrop
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal-backdrop')) {
+                e.target.classList.add('hidden');
+            }
+        });
+
+        // Initialiser le mode sombre depuis localStorage
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.documentElement.classList.add('dark');
+        }
+
+        // Afficher l'accueil par défaut
+        showScreen('landing');
+    </script>
+</body>
+</html>

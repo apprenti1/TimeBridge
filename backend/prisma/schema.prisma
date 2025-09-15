@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String     @id @default(cuid())
+  email               String     @unique
+  password            String
+  firstName           String
+  lastName            String
+  avatar              String?
+  shareToken          String     @unique
+  isPublic            Boolean    @default(true)
+  autoApprove         Boolean    @default(false)
+  emailNotifications  Boolean    @default(true)
+  totalViews          Int        @default(0)
+  totalRequests       Int        @default(0)
+  lockedDays          String[]   @default([])
+  lockedWeeks         String[]   @default([])
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+  timeSlots           TimeSlot[]
+}
+
+model TimeSlot {
+  id                  String        @id @default(cuid())
+  title               String
+  description         String?
+  emoji               String        @default("📅")
+  color               String        @default("#3b82f6")
+  startTime           DateTime
+  endTime             DateTime
+  allowJoin           Boolean       @default(true)
+  maxParticipants     Int?          @default(1)
+  currentParticipants Int           @default(0)
+  isLocked            Boolean       @default(false)
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+  userId              String
+  requests            SlotRequest[]
+  user                User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("time_slots")
+}
+
+model SlotRequest {
+  id         String        @id @default(cuid())
+  title      String
+  emoji      String        @default("📅")
+  color      String        @default("#10b981")
+  startTime  DateTime
+  endTime    DateTime
+  message    String?
+  status     RequestStatus @default(PENDING)
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  timeSlotId String
+  timeSlot   TimeSlot      @relation(fields: [timeSlotId], references: [id], onDelete: Cascade)
+
+  @@map("slot_requests")
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}

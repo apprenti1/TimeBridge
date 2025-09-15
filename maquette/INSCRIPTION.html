@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planning Collaboratif - Maquettes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <style>
+        .modal-backdrop {
+            backdrop-filter: blur(4px);
+        }
+        .time-slot {
+            transition: all 0.2s ease;
+        }
+        .time-slot:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .pending-slot {
+            border: 2px dashed #f59e0b;
+            animation: pulse 2s infinite;
+        }
+        .dark .pending-slot {
+            border-color: #fbbf24;
+        }
+        .locked-day {
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(239, 68, 68, 0.1) 10px,
+                rgba(239, 68, 68, 0.1) 20px
+            );
+        }
+        .dark .locked-day {
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(239, 68, 68, 0.2) 10px,
+                rgba(239, 68, 68, 0.2) 20px
+            );
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
+    
+    <!-- ÉCRAN D'INSCRIPTION -->
+    <div id="register-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-emerald-100 dark:from-green-900 dark:to-emerald-900 px-4">
+        <div class="max-w-md w-full">
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 md:p-8">
+                <div class="text-center mb-6 md:mb-8">
+                    <div class="bg-green-100 dark:bg-green-900 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <img src="../icons/icon.png" height="60%" width="60%" alt="">
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Rejoindre TimeBridge</h1>
+                    <p class="text-gray-600 dark:text-gray-400 mt-2">Créez votre compte gratuit</p>
+                </div>
+                
+                <form class="space-y-4 md:space-y-6">
+                    <!-- Photo de profil -->
+                    <div class="text-center">
+                        <div class="relative inline-block">
+                            <div class="w-24 h-24 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4 cursor-pointer hover:bg-gray-300 dark:hover:bg-gray-600 transition">
+                                <ion-icon name="camera" class="text-3xl text-gray-500 dark:text-gray-400"></ion-icon>
+                            </div>
+                            <button type="button" class="absolute bottom-4 right-1 bg-green-600 text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-green-700 transition">
+                                <ion-icon name="add" class="text-lg"></ion-icon>
+                            </button>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Ajouter une photo de profil</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Prénom</label>
+                            <input type="text" 
+                                   class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                   placeholder="Prénom">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Nom</label>
+                            <input type="text" 
+                                   class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                   placeholder="Nom">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Email</label>
+                        <div class="relative">
+                            <input type="email" 
+                                   class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                   placeholder="votre@email.com">
+                            <ion-icon name="mail-outline" class="absolute right-3 top-3 text-gray-400 dark:text-gray-500"></ion-icon>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Mot de passe</label>
+                        <div class="relative">
+                            <input type="password" 
+                                   class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                   placeholder="••••••••">
+                            <ion-icon name="lock-closed-outline" class="absolute right-3 top-3 text-gray-400 dark:text-gray-500"></ion-icon>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Confirmer le mot de passe</label>
+                        <div class="relative">
+                            <input type="password" 
+                                   class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                   placeholder="••••••••">
+                            <ion-icon name="shield-checkmark-outline" class="absolute right-3 top-3 text-gray-400 dark:text-gray-500"></ion-icon>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600 dark:text-gray-400">J'accepte les conditions d'utilisation</span>
+                        <div class="relative">
+                            <input type="checkbox" checked class="sr-only peer" id="terms-toggle">
+                            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 dark:peer-focus:ring-green-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-green-600"></div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" 
+                            class="w-full bg-green-600 text-white py-3 px-4 rounded-lg hover:bg-green-700 focus:ring-4 focus:ring-green-200 dark:focus:ring-green-800 transition duration-200 font-medium">
+                        Créer mon compte
+                    </button>
+                </form>
+                
+                <div class="mt-6 text-center">
+                    <p class="text-gray-600 dark:text-gray-400">Déjà un compte ? 
+                        <a href="#" onclick="showScreen('login')" class="text-green-600 dark:text-green-400 hover:text-green-800 dark:hover:text-green-300 font-medium">Se connecter</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables d'état
+        let lockedDays = ['mardi'];
+        let weekLocked = false;
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function openAddSlotModal() {
+            document.getElementById('addSlotModal').classList.remove('hidden');
+        }
+
+        function openRequestModal() {
+            document.getElementById('requestModal').classList.remove('hidden');
+        }
+
+        function openValidateModal() {
+            document.getElementById('validateModal').classList.remove('hidden');
+        }
+
+        function openShareModal() {
+            document.getElementById('shareModal').classList.remove('hidden');
+        }
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            // Sauvegarder la préférence
+            localStorage.setItem('darkMode', document.documentElement.classList.contains('dark'));
+        }
+
+        function toggleDayLock(day) {
+            const lockIcon = document.getElementById('lock-' + day);
+            const lockIconDesktop = document.getElementById('lock-' + day + '-desktop');
+            
+            if (lockedDays.includes(day)) {
+                // Déverrouiller
+                lockedDays = lockedDays.filter(d => d !== day);
+                if (lockIcon) lockIcon.setAttribute('name', 'lock-open-outline');
+                if (lockIconDesktop) lockIconDesktop.setAttribute('name', 'lock-open-outline');
+                if (lockIcon) lockIcon.className = 'text-gray-600 dark:text-gray-400';
+                if (lockIconDesktop) lockIconDesktop.className = 'text-gray-500 dark:text-gray-400 text-sm';
+            } else {
+                // Verrouiller
+                lockedDays.push(day);
+                if (lockIcon) lockIcon.setAttribute('name', 'lock-closed-outline');
+                if (lockIconDesktop) lockIconDesktop.setAttribute('name', 'lock-closed-outline');
+                if (lockIcon) lockIcon.className = 'text-red-500';
+                if (lockIconDesktop) lockIconDesktop.className = 'text-red-500 text-sm';
+            }
+        }
+
+        function toggleWeekLock() {
+            weekLocked = !weekLocked;
+            // Logique pour verrouiller toute la semaine
+            console.log('Semaine verrouillée:', weekLocked);
+        }
+
+        // Fermer les modales en cliquant sur le backdrop
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal-backdrop')) {
+                e.target.classList.add('hidden');
+            }
+        });
+
+        // Initialiser le mode sombre depuis localStorage
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.documentElement.classList.add('dark');
+        }
+
+        // Afficher l'accueil par défaut
+        showScreen('landing');
+    </script>
+</body>
+</html>

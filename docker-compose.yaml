@@ -1,0 +1,64 @@
+services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    environment:
+      - VITE_API_URL=http://localhost:${BACKEND_PORT:-3001}
+      - VITE_WS_URL=ws://localhost:${BACKEND_PORT:-3001}
+    depends_on:
+      - backend
+    networks:
+      - timebridge-network
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "${BACKEND_PORT:-3001}:3001"
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-timebridge_user}:${POSTGRES_PASSWORD:-timebridge_password}@postgres:5432/${POSTGRES_DB:-timebridge}
+      - JWT_SECRET=${JWT_SECRET:-your-super-secret-jwt-key-256-bits-development-only}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-7d}
+      - PORT=3001
+      - NODE_ENV=${NODE_ENV:-development}
+      - FRONTEND_URL=http://localhost:${FRONTEND_PORT:-3000}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - timebridge-network
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB:-timebridge}
+      - POSTGRES_USER=${POSTGRES_USER:-timebridge_user}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-timebridge_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - timebridge-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U timebridge_user -d timebridge"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  timebridge-network:
+    driver: bridge
+
+volumes:
+  postgres_data:

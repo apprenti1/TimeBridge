@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planning Collaboratif - Maquettes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <style>
+        .modal-backdrop {
+            backdrop-filter: blur(4px);
+        }
+        .time-slot {
+            transition: all 0.2s ease;
+        }
+        .time-slot:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .pending-slot {
+            border: 2px dashed #f59e0b;
+            animation: pulse 2s infinite;
+        }
+        .dark .pending-slot {
+            border-color: #fbbf24;
+        }
+        .locked-day {
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(239, 68, 68, 0.1) 10px,
+                rgba(239, 68, 68, 0.1) 20px
+            );
+        }
+        .dark .locked-day {
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(239, 68, 68, 0.2) 10px,
+                rgba(239, 68, 68, 0.2) 20px
+            );
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
+
+    <!-- ÉCRAN PLANNING -->
+    <div id="planning-screen" class="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <!-- Header -->
+        <header class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-20 md:h-16">
+                    <div class="flex items-center">
+                        <div class="bg-blue-100 dark:bg-blue-900 w-12 h-12 md:w-10 md:h-10 rounded-full flex items-center justify-center mr-3">
+                            <img src="../icons/icon.png" height="60%" width="60%" alt="">
+                        </div>
+                        <h1 class="text-xl font-bold text-gray-900 dark:text-white hidden sm:block">Mon Planning</h1>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 md:space-x-4">
+                        <!-- Boutons desktop seulement -->
+                        <button onclick="openShareModal()" class="hidden md:flex bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition items-center text-sm">
+                            <ion-icon name="share-outline" class="mr-2"></ion-icon>
+                            Partager
+                        </button>
+                        <button onclick="openAddSlotModal()" class="hidden md:flex bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition items-center text-sm">
+                            <ion-icon name="add" class="mr-2"></ion-icon>
+                            Ajouter
+                        </button>
+                        <button onclick="showScreen('profile')" class="flex items-center">
+                            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=48&h=48&fit=crop&crop=face" 
+                                 alt="Avatar" class="w-12 h-12 md:w-10 md:h-10 rounded-full">
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Planning Content -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-8">
+            <!-- Navigation semaine -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4 md:p-6 mb-4 md:mb-6">
+                <div class="flex items-center justify-between">
+                    <button class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition">
+                        <ion-icon name="chevron-back" class="text-xl text-gray-600 dark:text-gray-400"></ion-icon>
+                    </button>
+                    
+                    <div class="text-center">
+                        <h2 class="text-lg md:text-xl font-semibold text-gray-900 dark:text-white">Semaine du 19 - 25 Août 2025</h2>
+                        <div class="flex items-center justify-center mt-2">
+                            <button onclick="toggleWeekLock()" class="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition mr-2" title="Verrouiller la semaine">
+                                <ion-icon name="lock-open-outline" class="text-gray-600 dark:text-gray-400"></ion-icon>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition">
+                        <ion-icon name="chevron-forward" class="text-xl text-gray-600 dark:text-gray-400"></ion-icon>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Planning Mobile -->
+            <div class="block md:hidden space-y-4">
+                <!-- Jour par jour sur mobile -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-semibold text-gray-900 dark:text-white">Lundi 19 Août</h3>
+                        <button onclick="toggleDayLock('lundi')" class="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition">
+                            <ion-icon id="lock-lundi" name="lock-open-outline" class="text-gray-600 dark:text-gray-400"></ion-icon>
+                        </button>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="bg-blue-500 text-white p-3 rounded time-slot">
+                            <div class="flex items-center gap-2">
+                                <span class="text-lg">👥</span>
+                                <div>
+                                    <div class="text-sm font-medium">Réunion équipe</div>
+                                    <div class="text-xs opacity-75">09:00 - 10:30</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-semibold text-gray-900 dark:text-white">Mardi 20 Août</h3>
+                        <button onclick="toggleDayLock('mardi')" class="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition">
+                            <ion-icon id="lock-mardi" name="lock-closed-outline" class="text-red-500"></ion-icon>
+                        </button>
+                    </div>
+                    <div class="locked-day rounded-lg p-4 text-center">
+                        <ion-icon name="lock-closed" class="text-2xl text-red-500 mb-2"></ion-icon>
+                        <p class="text-sm text-red-600 dark:text-red-400">Jour verrouillé</p>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-semibold text-gray-900 dark:text-white">Mercredi 21 Août</h3>
+                        <button onclick="toggleDayLock('mercredi')" class="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition">
+                            <ion-icon id="lock-mercredi" name="lock-open-outline" class="text-gray-600 dark:text-gray-400"></ion-icon>
+                        </button>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="pending-slot bg-yellow-100 dark:bg-yellow-900 border-yellow-400 text-yellow-800 dark:text-yellow-200 p-3 rounded cursor-pointer" onclick="openValidateModal()">
+                            <div class="flex items-center gap-2">
+                                <span class="text-lg">📚</span>
+                                <div>
+                                    <div class="text-sm font-medium">Demande: Formation</div>
+                                    <div class="text-xs">09:00-11:00 • Anonyme</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-semibold text-gray-900 dark:text-white">Jeudi 22 Août</h3>
+                        <button onclick="toggleDayLock('jeudi')" class="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition">
+                            <ion-icon id="lock-jeudi" name="lock-open-outline" class="text-gray-600 dark:text-gray-400"></ion-icon>
+                        </button>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="bg-green-500 text-white p-3 rounded time-slot">
+                            <div class="flex items-center gap-2">
+                                <span class="text-lg">🎯</span>
+                                <div>
+                                    <div class="text-sm font-medium">Présentation client</div>
+                                    <div class="text-xs opacity-75">10:00 - 12:00</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-semibold text-gray-900 dark:text-white">Vendredi 23 Août</h3>
+                        <button onclick="toggleDayLock('vendredi')" class="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition">
+                            <ion-icon id="lock-vendredi" name="lock-open-outline" class="text-gray-600 dark:text-gray-400"></ion-icon>
+                        </button>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="bg-purple-500 text-white p-3 rounded time-slot">
+                            <div class="flex items-center gap-2">
+                                <span class="text-lg">💼</span>
+                                <div>
+                                    <div class="text-sm font-medium">Entretien candidat</div>
+                                    <div class="text-xs opacity-75">14:00 - 15:00</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grille du planning Desktop -->
+            <div class="hidden md:block bg-white dark:bg-gray-800 rounded-lg shadow-sm overflow-hidden">
+                <div class="grid grid-cols-8 gap-0">
+                    <!-- En-tête des jours -->
+                    <div class="bg-gray-100 dark:bg-gray-700 p-4 border-b border-gray-200 dark:border-gray-600 font-medium text-gray-700 dark:text-gray-300">Heures</div>
+                    <div class="bg-gray-100 dark:bg-gray-700 p-4 border-b border-l border-gray-200 dark:border-gray-600 text-center">
+                        <div class="font-medium text-gray-700 dark:text-gray-300">Lun 19</div>
+                        <button onclick="toggleDayLock('lundi')" class="mt-1 p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded transition" title="Verrouiller le jour">
+                            <ion-icon id="lock-lundi-desktop" name="lock-open-outline" class="text-gray-500 dark:text-gray-400 text-sm"></ion-icon>
+                        </button>
+                    </div>
+                    <div class="bg-gray-100 dark:bg-gray-700 p-4 border-b border-l border-gray-200 dark:border-gray-600 text-center">
+                        <div class="font-medium text-gray-700 dark:text-gray-300">Mar 20</div>
+                        <button onclick="toggleDayLock('mardi')" class="mt-1 p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded transition">
+                            <ion-icon id="lock-mardi-desktop" name="lock-closed-outline" class="text-red-500 text-sm"></ion-icon>
+                        </button>
+                    </div>
+                    <div class="bg-gray-100 dark:bg-gray-700 p-4 border-b border-l border-gray-200 dark:border-gray-600 text-center">
+                        <div class="font-medium text-gray-700 dark:text-gray-300">Mer 21</div>
+                        <button onclick="toggleDayLock('mercredi')" class="mt-1 p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded transition">
+                            <ion-icon id="lock-mercredi-desktop" name="lock-open-outline" class="text-gray-500 dark:text-gray-400 text-sm"></ion-icon>
+                        </button>
+                    </div>
+                    <div class="bg-gray-100 dark:bg-gray-700 p-4 border-b border-l border-gray-200 dark:border-gray-600 text-center">
+                        <div class="font-medium text-gray-700 dark:text-gray-300">Jeu 22</div>
+                        <button onclick="toggleDayLock('jeudi')" class="mt-1 p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded transition">
+                            <ion-icon id="lock-jeudi-desktop" name="lock-open-outline" class="text-gray-500 dark:text-gray-400 text-sm"></ion-icon>
+                        </button>
+                    </div>
+                    <div class="bg-gray-100 dark:bg-gray-700 p-4 border-b border-l border-gray-200 dark:border-gray-600 text-center">
+                        <div class="font-medium text-gray-700 dark:text-gray-300">Ven 23</div>
+                        <button onclick="toggleDayLock('vendredi')" class="mt-1 p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded transition">
+                            <ion-icon id="lock-vendredi-desktop" name="lock-open-outline" class="text-gray-500 dark:text-gray-400 text-sm"></ion-icon>
+                        </button>
+                    </div>
+                    <div class="bg-gray-100 dark:bg-gray-700 p-4 border-b border-l border-gray-200 dark:border-gray-600 text-center">
+                        <div class="font-medium text-gray-700 dark:text-gray-300">Sam 24</div>
+                        <button onclick="toggleDayLock('samedi')" class="mt-1 p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded transition">
+                            <ion-icon id="lock-samedi-desktop" name="lock-open-outline" class="text-gray-500 dark:text-gray-400 text-sm"></ion-icon>
+                        </button>
+                    </div>
+                    <div class="bg-gray-100 dark:bg-gray-700 p-4 border-b border-l border-gray-200 dark:border-gray-600 text-center">
+                        <div class="font-medium text-gray-700 dark:text-gray-300">Dim 25</div>
+                        <button onclick="toggleDayLock('dimanche')" class="mt-1 p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded transition">
+                            <ion-icon id="lock-dimanche-desktop" name="lock-open-outline" class="text-gray-500 dark:text-gray-400 text-sm"></ion-icon>
+                        </button>
+                    </div>
+
+                    <!-- Lignes d'heures -->
+                    <!-- 9h-10h -->
+                    <div class="p-4 border-b border-gray-200 dark:border-gray-600 text-sm text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-700">09:00</div>
+                    <div class="p-2 border-b border-l border-gray-200 dark:border-gray-600 min-h-[60px] relative bg-white dark:bg-gray-800">
+                        <div class="bg-blue-500 text-white p-2 rounded time-slot cursor-pointer" onclick="openRequestModal()">
+                            <div class="flex items-center gap-1">
+                                <span class="text-sm">👥</span>
+                                <div>
+                                    <div class="text-xs font-medium">Réunion équipe</div>
+                                    <div class="text-xs opacity-75">09:00 - 10:30</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-2 border-b border-l border-gray-200 dark:border-gray-600 min-h-[60px] locked-day"></div>
+                    <div class="p-2 border-b border-l border-gray-200 dark:border-gray-600 min-h-[60px] bg-white dark:bg-gray-800">
+                        <div class="pending-slot bg-yellow-100 dark:bg-yellow-900 border-yellow-400 text-yellow-800 dark:text-yellow-200 p-2 rounded cursor-pointer" onclick="openValidateModal()">
+                            <div class="flex items-center gap-1">
+                                <span class="text-sm">📚</span>
+                                <div>
+                                    <div class="text-xs font-medium">Demande: Formation</div>
+                                    <div class="text-xs">09:00-11:00 • Anonyme</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-2 border-b border-l border-gray-200 dark:border-gray-600 min-h-[60px] bg-white dark:bg-gray-800"></div>
+                    <div class="p-2 border-b border-l border-gray-200 dark:border-gray-600 min-h-[60px] bg-white dark:bg-gray-800"></div>
+                    <div class="p-2 border-b border-l border-gray-200 dark:border-gray-600 min-h-[60px] bg-white dark:bg-gray-800"></div>
+                    <div class="p-2 border-b border-l border-gray-200 dark:border-gray-600 min-h-[60px] bg-white dark:bg-gray-800"></div>
+
+                    <!-- 10h-11h -->
+                    <div class="p-4 border-b border-gray-200 dark:border-gray-600 text-sm text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-700">10:00</div>
+                    <div class="p-2 border-b border-l border-gray-200 dark:border-gray-600 min-h-[60px] bg-white dark:bg-gray-800"></div>
+                    <div class="p-2 border-b border-l border-gray-200 dark:border-gray-600 min-h-[60px] locked-day"></div>
+                    <div class="p-2 border-b border-l border-gray-200 dark:border-gray-600 min-h-[60px] bg-white dark:bg-gray-800"></div>
+                    <div class="p-2 border-b border-l border-gray-200 dark:border-gray-600 min-h-[60px] bg-white dark:bg-gray-800">
+                        <div class="bg-green-500 text-white p-2 rounded time-slot">
+                            <div class="flex items-center gap-1">
+                                <span class="text-sm">🎯</span>
+                                <div>
+                                    <div class="text-xs font-medium">Présentation client</div>
+                                    <div class="text-xs opacity-75">10:00 - 12:00</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-2 border-b border-l border-gray-200 dark:border-gray-600 min-h-[60px] bg-white dark:bg-gray-800"></div>
+                    <div class="p-2 border-b border-l border-gray-200 dark:border-gray-600 min-h-[60px] bg-white dark:bg-gray-800"></div>
+                    <div class="p-2 border-b border-l border-gray-200 dark:border-gray-600 min-h-[60px] bg-white dark:bg-gray-800"></div>
+
+                    <!-- 14h-15h -->
+                    <div class="p-4 border-b border-gray-200 dark:border-gray-600 text-sm text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-700">14:00</div>
+                    <div class="p-2 border-b border-l border-gray-200 dark:border-gray-600 min-h-[60px] bg-white dark:bg-gray-800"></div>
+                    <div class="p-2 border-b border-l border-gray-200 dark:border-gray-600 min-h-[60px] locked-day"></div>
+                    <div class="p-2 border-b border-l border-gray-200 dark:border-gray-600 min-h-[60px] bg-white dark:bg-gray-800"></div>
+                    <div class="p-2 border-b border-l border-gray-200 dark:border-gray-600 min-h-[60px] bg-white dark:bg-gray-800"></div>
+                    <div class="p-2 border-b border-l border-gray-200 dark:border-gray-600 min-h-[60px] bg-white dark:bg-gray-800">
+                        <div class="bg-purple-500 text-white p-2 rounded time-slot">
+                            <div class="flex items-center gap-1">
+                                <span class="text-sm">💼</span>
+                                <div>
+                                    <div class="text-xs font-medium">Entretien candidat</div>
+                                    <div class="text-xs opacity-75">14:00 - 15:00</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-2 border-b border-l border-gray-200 dark:border-gray-600 min-h-[60px] bg-white dark:bg-gray-800"></div>
+                    <div class="p-2 border-b border-l border-gray-200 dark:border-gray-600 min-h-[60px] bg-white dark:bg-gray-800"></div>
+                </div>
+            </div>
+
+            <!-- Boutons flottants pour mobile -->
+            <div class="fixed bottom-6 right-6 flex flex-col space-y-3 md:hidden">
+                <button onclick="openShareModal()" class="bg-blue-600 text-white w-14 h-14 rounded-full shadow-lg hover:bg-blue-700 transition flex items-center justify-center">
+                    <ion-icon name="share-outline" class="text-2xl"></ion-icon>
+                </button>
+                <button onclick="openAddSlotModal()" class="bg-green-600 text-white w-14 h-14 rounded-full shadow-lg hover:bg-green-700 transition flex items-center justify-center">
+                    <ion-icon name="add" class="text-2xl"></ion-icon>
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- MODALE AJOUTER CRÉNEAUX -->
+    <div id="addSlotModal" class="fixed inset-0 bg-black bg-opacity-50 modal-backdrop hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 w-full max-w-md">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white">Ajouter un créneau</h3>
+                <button onclick="closeModal('addSlotModal')" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition">
+                    <ion-icon name="close" class="text-xl text-gray-500 dark:text-gray-400"></ion-icon>
+                </button>
+            </div>
+
+            <div class="text-center mb-4">
+                <div class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-3">
+                    <p class="text-sm text-green-700 dark:text-green-300 flex items-center justify-center">
+                        <ion-icon name="information-circle-outline" class="mr-2"></ion-icon>
+                        Demande anonyme - Aucune connexion requise
+                    </p>
+                </div>
+            </div>
+
+            <form class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Titre</label>
+                    <input type="text" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white" placeholder="Ex: Réunion équipe">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Date</label>
+                        <input type="date" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Emoji</label>
+                        <input type="text" maxlength="2" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-center text-lg" placeholder="📅" value="👥">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Couleur</label>
+                        <div class="flex space-x-2">
+                            <button type="button" class="w-8 h-8 bg-blue-500 rounded-full border-2 border-blue-500"></button>
+                            <button type="button" class="w-8 h-8 bg-green-500 rounded-full border-2 border-transparent hover:border-gray-300 dark:hover:border-gray-600"></button>
+                            <button type="button" class="w-8 h-8 bg-purple-500 rounded-full border-2 border-transparent hover:border-gray-300 dark:hover:border-gray-600"></button>
+                            <button type="button" class="w-8 h-8 bg-red-500 rounded-full border-2 border-transparent hover:border-gray-300 dark:hover:border-gray-600"></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Heure début</label>
+                        <input type="time" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Heure fin</label>
+                        <input type="time" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-700 dark:text-gray-300">Autoriser les autres à rejoindre ce créneau</span>
+                    <div class="relative">
+                        <input type="checkbox" checked class="sr-only peer" id="join-toggle">
+                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
+                    </div>
+                </div>
+
+                <div class="flex space-x-3 pt-4">
+                    <button type="button" onclick="closeModal('addSlotModal')" class="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                        Annuler
+                    </button>
+                    <button type="submit" class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                        Ajouter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODALE DEMANDE DE CRÉNEAU -->
+    <div id="requestModal" class="fixed inset-0 bg-black bg-opacity-50 modal-backdrop hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 w-full max-w-md">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white">Demande anonyme de créneau</h3>
+                <button onclick="closeModal('requestModal')" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition">
+                    <ion-icon name="close" class="text-xl text-gray-500 dark:text-gray-400"></ion-icon>
+                </button>
+            </div>
+
+            <form class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Titre du créneau</label>
+                    <input type="text" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white" placeholder="Ex: Formation Excel">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Date</label>
+                        <input type="date" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Emoji</label>
+                        <input type="text" maxlength="2" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-center text-lg" placeholder="📅" value="📚">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Couleur</label>
+                        <div class="flex space-x-2">
+                            <button type="button" class="w-8 h-8 bg-green-500 rounded-full border-2 border-green-500"></button>
+                            <button type="button" class="w-8 h-8 bg-blue-500 rounded-full border-2 border-transparent hover:border-gray-300 dark:hover:border-gray-600"></button>
+                            <button type="button" class="w-8 h-8 bg-purple-500 rounded-full border-2 border-transparent hover:border-gray-300 dark:hover:border-gray-600"></button>
+                            <button type="button" class="w-8 h-8 bg-orange-500 rounded-full border-2 border-transparent hover:border-gray-300 dark:hover:border-gray-600"></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Heure début</label>
+                        <input type="time" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Heure fin</label>
+                        <input type="time" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Message anonyme (optionnel)</label>
+                    <textarea class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 outline-none resize-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white" rows="3" placeholder="Expliquez brièvement votre demande anonyme..."></textarea>
+                </div>
+
+                <div class="flex space-x-3 pt-4">
+                    <button type="button" onclick="closeModal('requestModal')" class="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                        Annuler
+                    </button>
+                    <button type="submit" class="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
+                        Envoyer la demande anonyme
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODALE VALIDATION DEMANDE -->
+    <div id="validateModal" class="fixed inset-0 bg-black bg-opacity-50 modal-backdrop hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 w-full max-w-md">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white">Valider la demande anonyme</h3>
+                <button onclick="closeModal('validateModal')" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition">
+                    <ion-icon name="close" class="text-xl text-gray-500 dark:text-gray-400"></ion-icon>
+                </button>
+            </div>
+
+            <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4 mb-6">
+                <div class="flex items-start">
+                    <span class="text-2xl mr-3 mt-1">📚</span>
+                    <div>
+                        <p class="font-medium text-yellow-800 dark:text-yellow-200">Demande anonyme</p>
+                        <p class="text-sm text-yellow-600 dark:text-yellow-300">Formation Excel</p>
+                        <p class="text-sm text-yellow-600 dark:text-yellow-300">Mercredi 21 Août • 09:00 - 11:00</p>
+                    </div>
+                </div>
+            </div>
+
+            <form class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Modifier le titre</label>
+                    <input type="text" value="Formation Excel" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Emoji</label>
+                        <input type="text" maxlength="2" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-center text-lg" value="📚">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Couleur</label>
+                        <div class="flex space-x-2">
+                            <button type="button" class="w-8 h-8 bg-yellow-500 rounded-full border-2 border-yellow-500"></button>
+                            <button type="button" class="w-8 h-8 bg-blue-500 rounded-full border-2 border-transparent hover:border-gray-300 dark:hover:border-gray-600"></button>
+                            <button type="button" class="w-8 h-8 bg-green-500 rounded-full border-2 border-transparent hover:border-gray-300 dark:hover:border-gray-600"></button>
+                            <button type="button" class="w-8 h-8 bg-purple-500 rounded-full border-2 border-transparent hover:border-gray-300 dark:hover:border-gray-600"></button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Participants</label>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-700 dark:text-gray-300">Autres autorisés</span>
+                            <div class="relative">
+                                <input type="checkbox" checked class="sr-only peer" id="participants-toggle">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Heure début</label>
+                        <input type="time" value="09:00" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Heure fin</label>
+                        <input type="time" value="11:00" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                    </div>
+                </div>
+
+                <div class="flex space-x-3 pt-4">
+                    <button type="button" class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">
+                        Refuser
+                    </button>
+                    <button type="submit" class="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
+                        Valider
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODALE PARTAGE -->
+    <div id="shareModal" class="fixed inset-0 bg-black bg-opacity-50 modal-backdrop hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 w-full max-w-md">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white">Partager mon planning</h3>
+                <button onclick="closeModal('shareModal')" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition">
+                    <ion-icon name="close" class="text-xl text-gray-500 dark:text-gray-400"></ion-icon>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Lien de partage</label>
+                    <div class="flex">
+                        <input type="text" value="https://timebridge.app/u/jean-martin" readonly 
+                               class="flex-1 px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-l-lg bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-400">
+                        <button class="px-4 py-3 bg-blue-600 text-white rounded-r-lg hover:bg-blue-700 transition">
+                            <ion-icon name="copy"></ion-icon>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Ou partagez via QR Code</p>
+                    <div class="bg-gray-100 dark:bg-gray-700 w-32 h-32 mx-auto rounded-lg flex items-center justify-center">
+                        <ion-icon name="qr-code" class="text-4xl text-gray-500 dark:text-gray-400"></ion-icon>
+                    </div>
+                </div>
+
+                <div class="flex space-x-2">
+                    <button class="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition flex items-center justify-center">
+                        <ion-icon name="mail" class="mr-2"></ion-icon>
+                        Email
+                    </button>
+                    <button class="flex-1 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition flex items-center justify-center">
+                        <ion-icon name="logo-whatsapp" class="mr-2"></ion-icon>
+                        WhatsApp
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex space-x-3 pt-6">
+                <button onclick="closeModal('shareModal')" class="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                    Fermer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables d'état
+        let lockedDays = ['mardi'];
+        let weekLocked = false;
+
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function openAddSlotModal() {
+            document.getElementById('addSlotModal').classList.remove('hidden');
+        }
+
+        function openRequestModal() {
+            document.getElementById('requestModal').classList.remove('hidden');
+        }
+
+        function openValidateModal() {
+            document.getElementById('validateModal').classList.remove('hidden');
+        }
+
+        function openShareModal() {
+            document.getElementById('shareModal').classList.remove('hidden');
+        }
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            // Sauvegarder la préférence
+            localStorage.setItem('darkMode', document.documentElement.classList.contains('dark'));
+        }
+
+        function toggleDayLock(day) {
+            const lockIcon = document.getElementById('lock-' + day);
+            const lockIconDesktop = document.getElementById('lock-' + day + '-desktop');
+            
+            if (lockedDays.includes(day)) {
+                // Déverrouiller
+                lockedDays = lockedDays.filter(d => d !== day);
+                if (lockIcon) lockIcon.setAttribute('name', 'lock-open-outline');
+                if (lockIconDesktop) lockIconDesktop.setAttribute('name', 'lock-open-outline');
+                if (lockIcon) lockIcon.className = 'text-gray-600 dark:text-gray-400';
+                if (lockIconDesktop) lockIconDesktop.className = 'text-gray-500 dark:text-gray-400 text-sm';
+            } else {
+                // Verrouiller
+                lockedDays.push(day);
+                if (lockIcon) lockIcon.setAttribute('name', 'lock-closed-outline');
+                if (lockIconDesktop) lockIconDesktop.setAttribute('name', 'lock-closed-outline');
+                if (lockIcon) lockIcon.className = 'text-red-500';
+                if (lockIconDesktop) lockIconDesktop.className = 'text-red-500 text-sm';
+            }
+        }
+
+        function toggleWeekLock() {
+            weekLocked = !weekLocked;
+            // Logique pour verrouiller toute la semaine
+            console.log('Semaine verrouillée:', weekLocked);
+        }
+
+        // Fermer les modales en cliquant sur le backdrop
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal-backdrop')) {
+                e.target.classList.add('hidden');
+            }
+        });
+
+        // Initialiser le mode sombre depuis localStorage
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.documentElement.classList.add('dark');
+        }
+
+        // Afficher l'accueil par défaut
+        showScreen('landing');
+    </script>
+</body>
+</html>
